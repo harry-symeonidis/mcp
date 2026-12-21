@@ -8,7 +8,7 @@ body:
       label: Component
       options:
         - comfyui-image-mcp
-        - mcp_smoke_test.py
+        - mcp-check
         - Docs / example configs
         - Third-party server setup (markitdown, git, filesystem, playwright)
     validations:
@@ -39,6 +39,6 @@ body:
     attributes:
       label: Output
       description: >
-        Output of tools/mcp_smoke_test.py for the server, plus any relevant log lines
+        Output of mcp-check server for the server, plus any relevant log lines
         (e.g. COMFYUI_LOG). Remove paths or names you don't want to share.
       render: text

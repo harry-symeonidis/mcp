@@ -13,7 +13,7 @@ Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT
 | Report a security problem | Privately, as described in [SECURITY.md](SECURITY.md) |
 
 For bugs, include the client (LM Studio / ollmcp / other) and its version, the OS, the
-server involved, and the output of `tools/mcp_smoke_test.py` for that server if you can.
+server involved, and the output of `mcp-check server` for that server if you can.
 
 ## Pull requests
 
@@ -53,23 +53,26 @@ python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 ```
 
-This gives you the `comfyui-image-mcp` and `mcp-smoke-test` commands, both running from
-your checkout.
+This gives you the `comfyui-image-mcp` and `mcp-check` commands, both running from your
+checkout.
 
 ## Testing
 
 There is no unit-test suite yet. CI builds both packages on Linux, Windows and macOS,
 checks that `comfyui-image-mcp` lists its tools and reports a missing ComfyUI cleanly,
-and validates the example configs. Locally, exercise changes through MCP:
+and validates the example configs and tasks. Its last job, CI result, is the check the
+main branch requires: it passes when every job passed, or when one platform job did not,
+as when GitHub has no macOS runner free, and all the others passed. Locally, exercise
+changes through MCP:
 
 ```sh
 # the image server's tools are listed and callable
-mcp-smoke-test -- comfyui-image-mcp
-mcp-smoke-test --call generate_image --args '{"prompt": "test", "steps": 4}' \
+mcp-check server -- comfyui-image-mcp
+mcp-check server --call generate_image --args '{"prompt": "test", "steps": 4}' \
   --save-dir out -- comfyui-image-mcp
 
 # an example config still works
-mcp-smoke-test --config examples/mcp.posix.json --server git
+mcp-check server git --config examples/mcp.posix.json
 ```
 
 If you change behaviour on one OS, say which platforms you tested in the pull request.

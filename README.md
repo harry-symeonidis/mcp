@@ -68,8 +68,8 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | [`servers/comfyui-image/`](servers/comfyui-image) | **comfyui-image-mcp**, an MCP server that generates images with a local ComfyUI (`generate_image`, `list_checkpoints`, `free_image_memory`) |
-| [`tools/`](tools) | **mcp-smoke-test**, which starts any stdio MCP server from an `mcpServers` config or command line, lists its tools and calls one |
-| [`examples/`](examples) | `mcpServers` configs for Windows and Linux/macOS with every server below |
+| [`tools/`](tools) | **mcp-check**, which checks that a stdio MCP server starts and its tools answer, and gives a local model the same task several times over to show which checks each run passes |
+| [`examples/`](examples) | `mcpServers` configs for Windows and Linux/macOS with every server below, and example tasks for `mcp-check chat` |
 | [`docs/third-party-servers.md`](docs/third-party-servers.md) | Install and usage notes for the third-party servers |
 | [`docs/lm-studio.md`](docs/lm-studio.md) | Using the servers from LM Studio |
 | [`docs/ollama.md`](docs/ollama.md) | Using the servers with Ollama through an MCP client |
@@ -84,7 +84,7 @@ flowchart LR
 | 🌐 | playwright | A real browser | npm `@playwright/mcp` |
 | 🎨 | image | Local text-to-image | this repo, plus ComfyUI and a checkpoint |
 
-Only `comfyui-image-mcp` and the smoke-test tool live in this repository. The others are
+Only `comfyui-image-mcp` and `mcp-check` live in this repository. The others are
 installed from their package registries. ComfyUI, PyTorch and model weights are large
 downloads and are documented, not committed.
 
@@ -94,8 +94,8 @@ downloads and are documented, not committed.
 2. **Install the third-party servers** you want, as described in
    [docs/third-party-servers.md](docs/third-party-servers.md). Each Python server gets
    its own virtual environment.
-3. **Install this repo's packages** (see [Install](#install)). `mcp-smoke-test` is useful
-   for everyone. `comfyui-image-mcp` is only needed for image generation, after setting
+3. **Install this repo's packages** (see [Install](#install)). `mcp-check` is useful for
+   everyone. `comfyui-image-mcp` is only needed for image generation, after setting
    up ComfyUI and a checkpoint ([servers/comfyui-image/README.md](servers/comfyui-image/README.md)).
 4. **Configure the client.** Copy the matching file from [`examples/`](examples), fix
    the paths, and remove servers you didn't install:
@@ -103,28 +103,32 @@ downloads and are documented, not committed.
    - Ollama: `ollmcp --servers-json <file>` ([docs/ollama.md](docs/ollama.md)).
 5. **Check each server** before using it in a chat:
    ```sh
-   mcp-smoke-test --config <file> --server markitdown
+   mcp-check server markitdown --config <file>
    ```
+6. **Give the chat a system prompt** for the servers it uses. Without one, a model can
+   keep calling tools and never answer. [`mcp-check chat`](#mcp-check) shows whether a
+   prompt helps.
 
 ## Install
 
 Every [release](https://github.com/harry-symeonidis/mcp/releases) has a wheel and a
 source archive for each package, plus `SHA256SUMS`. Copy the exact commands from the
-release notes, or replace `0.1.0` below with the version you want.
+release notes, or replace `0.2.0` below with the version you want. Release 0.1.0 has the
+earlier `mcp-smoke-test` in place of `mcp-check`.
 
 **As commands on your PATH**, each in its own isolated environment, with
 [uv](https://docs.astral.sh/uv/) (or `pipx install` with the same URLs):
 
 ```sh
-uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.1.0/mcp_smoke_test-0.1.0-py3-none-any.whl
-uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.1.0/comfyui_image_mcp-0.1.0-py3-none-any.whl
+uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/mcp_check-0.2.0-py3-none-any.whl
+uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/comfyui_image_mcp-0.2.0-py3-none-any.whl
 ```
 
 **Into a virtual environment** with pip:
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install https://github.com/harry-symeonidis/mcp/releases/download/v0.1.0/comfyui_image_mcp-0.1.0-py3-none-any.whl
+.venv/bin/pip install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/comfyui_image_mcp-0.2.0-py3-none-any.whl
 ```
 
 **From a checkout**, without packaging:
@@ -132,38 +136,59 @@ python -m venv .venv
 ```sh
 git clone https://github.com/harry-symeonidis/mcp.git && cd mcp
 pip install -r requirements.txt
-python tools/mcp_smoke_test.py --help
+python tools/mcp_check.py
 ```
 
 The installed commands are `comfyui-image-mcp` (point your client's `command` at it) and
-`mcp-smoke-test`. `uv tool dir --bin` shows where uv puts them.
+`mcp-check`. `uv tool dir --bin` shows where uv puts them.
 
-## Smoke-test tool
+## mcp-check
 
-```text
-mcp-smoke-test [--config FILE --server NAME | -- COMMAND ARGS...]
-               [--call TOOL] [--args JSON] [--save-dir DIR]
-               [--timeout SECONDS] [--max-chars N]
-```
+Finds out whether a problem in a chat is the server, the model or the prompt.
+It checks that an MCP server starts and its tools answer, then gives a local model
+the same task several times and shows which checks each run passed.
 
-(From a checkout without installing: `python tools/mcp_smoke_test.py ...`.)
-
-It prints the server name, every tool with the first line of its description and, with
-`--call`, the result. Text is truncated to `--max-chars`, and images are saved to
-`--save-dir`. Examples:
+Run `mcp-check` with no arguments for a menu, or give a command:
 
 ```sh
-# list the tools of a configured server
-mcp-smoke-test --config examples/mcp.posix.json --server git
+# start a server from LM Studio's mcp.json, list its tools and call one
+mcp-check server markitdown --call convert_to_markdown --args '{"uri": "file:///tmp/report.docx"}'
 
-# convert a document
-mcp-smoke-test --config mcp.json --server markitdown \
-  --call convert_to_markdown --args '{"uri": "file:///tmp/report.docx"}'
-
-# run a server straight from the command line and save the image it returns
-mcp-smoke-test --save-dir out --call generate_image \
-  --args '{"prompt": "a lighthouse at dusk, oil painting"}' -- comfyui-image-mcp
+# give a model every example task five times
+mcp-check chat examples/chat-test/*.json --runs 5 --model qwen3.6-35b-a3b
 ```
+
+A model test ends with a grid, a row per check and a column per run:
+
+```text
+documents · every action item in a Word document, with its owner and due date
+  servers: markitdown · system prompt: none
+  Run 1 of 3  ✓ passed · 1 tool call · 664 tokens · 26 s
+  Run 2 of 3  ✓ passed · 1 tool call · 662 tokens · 34 s
+  Run 3 of 3  ✓ passed · 1 tool call · 660 tokens · 26 s
+
+  ┌─────────────────────────────┬───┬───┬───┬────────┐
+  │ Check                       │ 1 │ 2 │ 3 │ Passed │
+  ├─────────────────────────────┼───┼───┼───┼────────┤
+  │ Gave an answer              │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Used at most 3 tool calls   │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Called convert_to_markdown  │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions Priya Shah  │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions 14 November │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions Tom Becker  │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions 21 November │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions Lena Novak  │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions 28 November │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions Alex Moreno │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions 17 November │ ✓ │ ✓ │ ✓ │  3/3   │
+  ├─────────────────────────────┼───┼───┼───┼────────┤
+  │ Run passed                  │ ✓ │ ✓ │ ✓ │  3/3   │
+  └─────────────────────────────┴───┴───┴───┴────────┘
+
+  ✓ 3 of 3 runs passed · median 1 tool call · up to 664 tokens · median 26.1 s a run
+```
+
+Servers, tasks and checks are described in [tools/README.md](tools/README.md).
 
 ## Keeping it local
 
@@ -173,6 +198,8 @@ mcp-smoke-test --save-dir out --call generate_image \
   URLs if the model asks it to.
 - Playwright browses the internet by design. Leave it disabled in chats that should stay
   offline.
+- `mcp-check chat` sends the task's messages and the tools' results only to the chat API
+  given by `--base-url`, LM Studio on `localhost` by default.
 - `npx -y` contacts the npm registry each time a server starts. Install pinned versions
   locally for a fully offline setup
   ([how](docs/third-party-servers.md#pinning-versions-and-offline-use)).

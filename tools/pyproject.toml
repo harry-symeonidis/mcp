@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcp-smoke-test"
-version = "0.1.0"
-description = "Start an MCP stdio server, list its tools and call one"
+name = "mcp-check"
+version = "0.2.0"
+description = "Check MCP servers and how well a local model uses them"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 dependencies = ["mcp>=1.20,<2"]
 
 [project.scripts]
-mcp-smoke-test = "mcp_smoke_test:main"
+mcp-check = "mcp_check:main"
 
 [tool.setuptools]
-py-modules = ["mcp_smoke_test"]
+py-modules = ["mcp_check"]

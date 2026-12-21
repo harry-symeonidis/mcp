@@ -1,0 +1,11 @@
+{
+  "description": "two facts from different slides of a presentation",
+  "servers": ["markitdown"],
+  "sandbox": "fixtures/slides",
+  "message": "When is the public launch in the slide deck at {sandbox:kickoff.pptx}, and who owns the budget?",
+  "max_tool_calls": 3,
+  "checks": {
+    "required_tools": ["convert_to_markdown"],
+    "answer_matches": ["2 March|March 2", "Ana Costa"]
+  }
+}

@@ -87,14 +87,14 @@ It needs only the MCP SDK, so give it its own small environment, separate from C
 Either install the release wheel as a command with uv (or pipx):
 
 ```sh
-uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.1.0/comfyui_image_mcp-0.1.0-py3-none-any.whl
+uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/comfyui_image_mcp-0.2.0-py3-none-any.whl
 ```
 
 or into a virtual environment:
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install https://github.com/harry-symeonidis/mcp/releases/download/v0.1.0/comfyui_image_mcp-0.1.0-py3-none-any.whl
+.venv/bin/pip install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/comfyui_image_mcp-0.2.0-py3-none-any.whl
 # from a checkout instead: .venv/bin/pip install ./servers/comfyui-image
 ```
 

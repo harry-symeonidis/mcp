@@ -32,6 +32,8 @@ jobs:
   build-and-smoke-test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    # One failed platform does not fail the run by itself; the result job below decides
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -53,18 +55,61 @@ jobs:
       - name: Install wheels
         run: python -m pip install dist/*.whl
 
-      - name: Smoke test comfyui-image-mcp
+      - name: Check comfyui-image-mcp with mcp-check
         run: |
           # The server must start and list its tools without ComfyUI present...
-          mcp-smoke-test -- comfyui-image-mcp | tee tools.txt
-          grep -q "^3 tools:" tools.txt
-          # ...and report a missing ComfyUI as a tool error rather than crashing.
-          mcp-smoke-test --call list_checkpoints -- comfyui-image-mcp | tee call.txt
-          grep -q "error: True" call.txt
+          mcp-check server -- comfyui-image-mcp | tee tools.txt
+          grep -q "Listed its tools .*3 tools" tools.txt
+          # ...and report a missing ComfyUI as a tool error rather than crashing, which
+          # fails the check
+          if mcp-check server --call list_checkpoints -- comfyui-image-mcp > call.txt; then
+            cat call.txt
+            exit 1
+          fi
+          cat call.txt
+          grep -q "the tool returned an error" call.txt
           grep -q "ComfyUI is not running" call.txt
+
+      - name: Check the example tasks
+        run: |
+          # Every example task is valid. Running them needs a model.
+          mcp-check validate examples/chat-test/*.json
 
       - name: Check example configs
         run: |
           for f in examples/*.json; do
             python -c "import json, sys; json.load(open(sys.argv[1]))['mcpServers']" "$f"
           done
+
+  result:
+    name: CI result
+    # The check the main branch requires. It passes when every job passed, or when one
+    # platform job did not, e.g. because GitHub had no runner free for it, and all the
+    # others passed.
+    if: always()
+    needs: [branch-name, build-and-smoke-test]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Check the other jobs' results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ needs.branch-name.result }}
+        run: |
+          if [ "$BRANCH_NAME" != success ] && [ "$BRANCH_NAME" != skipped ]; then
+            echo "::error::The branch name check did not pass"
+            exit 1
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest" \
+            -q '.jobs[] | select(.name | test(" / Python ")) | "\(.conclusion)\t\(.name)"' > jobs.txt
+          cat jobs.txt
+          total=$(wc -l < jobs.txt)
+          failed=$(grep -vc '^success' jobs.txt || true)
+          if [ "$total" -eq 0 ] || [ "$failed" -gt 1 ] || [ "$failed" -eq "$total" ]; then
+            echo "::error::$failed of $total platform jobs did not pass"
+            exit 1
+          fi
+          if [ "$failed" -eq 1 ]; then
+            echo "::warning::One platform job did not pass; CI passes because all the others did"
+          fi

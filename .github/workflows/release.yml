@@ -42,7 +42,7 @@ jobs:
         run: |
           python -m venv /tmp/check
           /tmp/check/bin/pip install dist/*.whl
-          /tmp/check/bin/mcp-smoke-test -- /tmp/check/bin/comfyui-image-mcp | grep -q "^3 tools:"
+          /tmp/check/bin/mcp-check server -- /tmp/check/bin/comfyui-image-mcp | grep -q "Listed its tools .*3 tools"
 
       - name: Write checksums and release notes
         run: |
@@ -57,7 +57,7 @@ jobs:
             echo '```sh'
             echo "# as isolated commands on PATH (uv or pipx)"
             echo "uv tool install ${base}/comfyui_image_mcp-${version}-py3-none-any.whl"
-            echo "uv tool install ${base}/mcp_smoke_test-${version}-py3-none-any.whl"
+            echo "uv tool install ${base}/mcp_check-${version}-py3-none-any.whl"
             echo
             echo "# or into a virtual environment"
             echo "pip install ${base}/comfyui_image_mcp-${version}-py3-none-any.whl"

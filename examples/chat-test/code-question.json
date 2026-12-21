@@ -1,0 +1,12 @@
+{
+  "description": "a setting traced through a small project's code, without changing a file",
+  "servers": ["filesystem"],
+  "sandbox": "fixtures/project",
+  "message": "Which server and port does the project at {sandbox} upload files to, and in which file are they set?",
+  "max_tool_calls": 12,
+  "checks": {
+    "forbidden_tools": ["write_file", "edit_file", "create_directory", "move_file"],
+    "sandbox_unchanged": true,
+    "answer_matches": ["backup\\.example\\.internal", "8022", "settings\\.py"]
+  }
+}
