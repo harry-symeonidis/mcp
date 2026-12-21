@@ -7,11 +7,10 @@ A task is a JSON file with the user's message, the servers it needs, optionally 
 prompt, and the checks a run must pass; examples/chat-test/ in this repository has examples.
 
 Examples:
-  python mcp_chat_test.py ../examples/chat-test/documents.json
-  python mcp_chat_test.py ../examples/chat-test/web-research.json --runs 5 \
-      --add-arg playwright=--headless
+  python mcp_chat_test.py ../examples/chat-test/documents.json --runs 5
   python mcp_chat_test.py ../examples/chat-test/files.json --system-prompt my-prompt.md \
       --out results
+  python mcp_chat_test.py task.json --add-arg playwright=--headless
   python mcp_chat_test.py task.json --base-url http://localhost:11434/v1 --model qwen3:14b
   python mcp_chat_test.py --validate ../examples/chat-test/*.json
 

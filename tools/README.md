@@ -75,12 +75,14 @@ The defaults are LM Studio's: its API at `http://localhost:1234/v1`, and its
 one model, as LM Studio's does when an embedding model is installed.
 
 ```sh
-# five runs of an example task, with the browser out of sight
-mcp-chat-test examples/chat-test/web-research.json --runs 5 --model recursivesi/flint \
-  --add-arg playwright=--headless
+# five runs of an example task
+mcp-chat-test examples/chat-test/files.json --runs 5 --model recursivesi/flint
 
 # the same task with a system prompt of your own, saving each run's transcript
-mcp-chat-test examples/chat-test/web-research.json --system-prompt my-prompt.md --out results
+mcp-chat-test examples/chat-test/files.json --system-prompt my-prompt.md --out results
+
+# a task of your own that browses, with the browser out of sight
+mcp-chat-test my-task.json --add-arg playwright=--headless
 
 # Ollama instead of LM Studio
 mcp-chat-test task.json --base-url http://localhost:11434/v1 --model qwen3:14b
