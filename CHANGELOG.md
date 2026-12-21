@@ -5,6 +5,14 @@ both packages (`comfyui-image-mcp` and `mcp-smoke-test`) are released together u
 
 ## Unreleased
 
+### Added
+
+- **mcp-chat-test**, installed with mcp-smoke-test: gives a model a task and the MCP
+  servers it needs through an OpenAI-compatible API (LM Studio's or Ollama's), several
+  times over, and checks each run's tool calls, answer and files. A task can work on a
+  copy of a folder that is the filesystem server's only allowed directory for the run.
+  Example tasks for markitdown, filesystem and Playwright are in `examples/chat-test/`.
+
 ### Changed
 
 - Text files are checked out with LF line endings on every platform (`.gitattributes`), so

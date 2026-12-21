@@ -68,8 +68,8 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | [`servers/comfyui-image/`](servers/comfyui-image) | **comfyui-image-mcp**, an MCP server that generates images with a local ComfyUI (`generate_image`, `list_checkpoints`, `free_image_memory`) |
-| [`tools/`](tools) | **mcp-smoke-test**, which starts any stdio MCP server from an `mcpServers` config or command line, lists its tools and calls one |
-| [`examples/`](examples) | `mcpServers` configs for Windows and Linux/macOS with every server below |
+| [`tools/`](tools) | **mcp-smoke-test**, which starts any stdio MCP server from an `mcpServers` config or command line, lists its tools and calls one, and **mcp-chat-test**, which gives a local model a task and the servers it needs, several times over, and checks what it did |
+| [`examples/`](examples) | `mcpServers` configs for Windows and Linux/macOS with every server below, and example tasks for `mcp-chat-test` |
 | [`docs/third-party-servers.md`](docs/third-party-servers.md) | Install and usage notes for the third-party servers |
 | [`docs/lm-studio.md`](docs/lm-studio.md) | Using the servers from LM Studio |
 | [`docs/ollama.md`](docs/ollama.md) | Using the servers with Ollama through an MCP client |
@@ -84,7 +84,7 @@ flowchart LR
 | 🌐 | playwright | A real browser | npm `@playwright/mcp` |
 | 🎨 | image | Local text-to-image | this repo, plus ComfyUI and a checkpoint |
 
-Only `comfyui-image-mcp` and the smoke-test tool live in this repository. The others are
+Only `comfyui-image-mcp` and the two test tools live in this repository. The others are
 installed from their package registries. ComfyUI, PyTorch and model weights are large
 downloads and are documented, not committed.
 
@@ -105,6 +105,9 @@ downloads and are documented, not committed.
    ```sh
    mcp-smoke-test --config <file> --server markitdown
    ```
+6. **Give the chat a system prompt** for the servers it uses. Without one, a model can
+   keep calling tools and never answer. [`mcp-chat-test`](#chat-test-tool) shows whether
+   a prompt helps.
 
 ## Install
 
@@ -135,8 +138,9 @@ pip install -r requirements.txt
 python tools/mcp_smoke_test.py --help
 ```
 
-The installed commands are `comfyui-image-mcp` (point your client's `command` at it) and
-`mcp-smoke-test`. `uv tool dir --bin` shows where uv puts them.
+The installed commands are `comfyui-image-mcp` (point your client's `command` at it), and
+`mcp-smoke-test` and `mcp-chat-test`, which both come with the `mcp_smoke_test` wheel.
+`uv tool dir --bin` shows where uv puts them.
 
 ## Smoke-test tool
 
@@ -165,6 +169,28 @@ mcp-smoke-test --save-dir out --call generate_image \
   --args '{"prompt": "a lighthouse at dusk, oil painting"}' -- comfyui-image-mcp
 ```
 
+## Chat-test tool
+
+```text
+mcp-chat-test TASK... [--runs N] [--model ID] [--base-url URL] [--config FILE]
+              [--system-prompt FILE | --no-system-prompt] [--out DIR] ...
+```
+
+It gives a model a task with the servers it needs, through LM Studio's or Ollama's
+OpenAI-compatible API, several times over, and checks each run: which tools were called
+and with what, how many calls it took, whether the answer has what it should, and whether
+files it should only read are unchanged. Folders a task works on are copied for each run,
+and the copy is the only folder the filesystem server can reach.
+
+```sh
+# five runs of an example task, then five with a system prompt of your own
+mcp-chat-test examples/chat-test/documents.json --runs 5 --model recursivesi/flint
+mcp-chat-test examples/chat-test/documents.json --runs 5 --model recursivesi/flint \
+  --system-prompt my-prompt.md
+```
+
+Task files and checks are described in [tools/README.md](tools/README.md#mcp-chat-test).
+
 ## Keeping it local
 
 - `comfyui-image-mcp` talks only to ComfyUI on loopback. When it starts ComfyUI, it binds
@@ -173,6 +199,8 @@ mcp-smoke-test --save-dir out --call generate_image \
   URLs if the model asks it to.
 - Playwright browses the internet by design. Leave it disabled in chats that should stay
   offline.
+- `mcp-chat-test` sends the task's messages and the tools' results only to the chat API
+  given by `--base-url`, LM Studio on `localhost` by default.
 - `npx -y` contacts the npm registry each time a server starts. Install pinned versions
   locally for a fully offline setup
   ([how](docs/third-party-servers.md#pinning-versions-and-offline-use)).

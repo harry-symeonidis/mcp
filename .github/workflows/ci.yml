@@ -63,6 +63,13 @@ jobs:
           grep -q "error: True" call.txt
           grep -q "ComfyUI is not running" call.txt
 
+      - name: Check mcp-chat-test and its example tasks
+        run: |
+          # The installed command starts, which needs mcp_smoke_test beside it in the wheel...
+          mcp-chat-test --help > /dev/null
+          # ...and every example task is valid. Running them needs a model.
+          mcp-chat-test --validate examples/chat-test/*.json
+
       - name: Check example configs
         run: |
           for f in examples/*.json; do

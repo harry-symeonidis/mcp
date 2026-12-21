@@ -1,0 +1,16 @@
+{
+  "description": "every action item in a Word document, with its owner and due date",
+  "servers": ["markitdown"],
+  "sandbox": "fixtures/documents",
+  "message": "List every action item in the meeting minutes at {sandbox:minutes.docx}, with its owner and due date.",
+  "max_tool_calls": 3,
+  "checks": {
+    "required_tools": ["convert_to_markdown"],
+    "answer_matches": [
+      "Priya Shah", "14 November",
+      "Tom Becker", "21 November",
+      "Lena Novak", "28 November",
+      "Alex Moreno", "17 November"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "every TODO note in a small project, found without changing a file",
+  "servers": ["filesystem"],
+  "sandbox": "fixtures/project",
+  "message": "Find every TODO note in the project at {sandbox} and tell me which file each one is in.",
+  "max_tool_calls": 12,
+  "checks": {
+    "forbidden_tools": ["write_file", "edit_file", "create_directory", "move_file"],
+    "sandbox_unchanged": true,
+    "answer_matches": [
+      "retry", "app\\.py",
+      "port", "settings\\.py",
+      "restor", "notes\\.md"
+    ]
+  }
+}

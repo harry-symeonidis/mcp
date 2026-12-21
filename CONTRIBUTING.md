@@ -53,8 +53,8 @@ python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 ```
 
-This gives you the `comfyui-image-mcp` and `mcp-smoke-test` commands, both running from
-your checkout.
+This gives you the `comfyui-image-mcp`, `mcp-smoke-test` and `mcp-chat-test` commands, all
+running from your checkout.
 
 ## Testing
 
