@@ -11,7 +11,8 @@ both packages (`comfyui-image-mcp` and `mcp-smoke-test`) are released together u
   servers it needs through an OpenAI-compatible API (LM Studio's or Ollama's), several
   times over, and checks each run's tool calls, answer and files. A task can work on a
   copy of a folder that is the filesystem server's only allowed directory for the run.
-  Example tasks for markitdown and filesystem are in `examples/chat-test/`.
+  Six example tasks for markitdown (Word, Excel and PowerPoint files) and filesystem,
+  one of them using both, are in `examples/chat-test/`.
 
 ### Changed
 

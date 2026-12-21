@@ -1,0 +1,11 @@
+{
+  "description": "the region that missed its target in one month of a two-sheet spreadsheet",
+  "servers": ["markitdown"],
+  "sandbox": "fixtures/spreadsheet",
+  "message": "Which region missed its September target in the spreadsheet at {sandbox:sales.xlsx}, and by how much?",
+  "max_tool_calls": 3,
+  "checks": {
+    "required_tools": ["convert_to_markdown"],
+    "answer_matches": ["South", "\\b14\\b"]
+  }
+}

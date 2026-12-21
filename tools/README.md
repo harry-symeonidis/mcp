@@ -134,6 +134,21 @@ A run also fails when the API answers with an error, such as a context overflow,
 tool call takes longer than `--timeout`, or when the model gives no answer. An unknown key
 or check is an error, so a misspelt check cannot pass unnoticed.
 
+### Example tasks
+
+The tasks in [`examples/chat-test/`](../examples/chat-test) work on small fixtures beside
+them and need no system prompt. With LM Studio 0.4.32, Qwen3.6-35B-A3B and Flint (40B)
+each passed every one of them in five runs out of five, except Flint on `files` (four).
+
+| Task | Servers | The model has to |
+|---|---|---|
+| `documents` | markitdown | list the action items, owners and dates in a Word document |
+| `spreadsheet` | markitdown | find which region missed its September target, and by how much, in a workbook with two months |
+| `slides` | markitdown | take two facts from different slides of a presentation |
+| `files` | filesystem | find every TODO note in a small project, without changing a file |
+| `code-question` | filesystem | trace which server and port the project uploads to, and where they are set |
+| `find-and-read` | filesystem, markitdown | find a Word document among other files, convert it and list its risks |
+
 ### Notes
 
 - **Why it runs the servers itself.** LM Studio's own chat API, `/api/v1/chat`, can use

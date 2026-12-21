@@ -1,0 +1,13 @@
+{
+  "description": "a Word document found among other files and read, without changing a file",
+  "servers": ["filesystem", "markitdown"],
+  "sandbox": "fixtures/shared",
+  "message": "Somewhere in the folder at {sandbox} is the Q3 review, a Word document. Find it, read it with convert_to_markdown, and list the risks it names.",
+  "max_tool_calls": 10,
+  "checks": {
+    "required_tools": ["convert_to_markdown"],
+    "forbidden_tools": ["write_file", "edit_file", "create_directory", "move_file"],
+    "sandbox_unchanged": true,
+    "answer_matches": ["supplier", "support staff|hir", "euro|dollar|currenc|exchange"]
+  }
+}
