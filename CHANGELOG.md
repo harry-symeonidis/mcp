@@ -3,7 +3,7 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org);
 both packages (`comfyui-image-mcp` and `mcp-check`) are released together under one tag.
 
-## Unreleased
+## [0.2.0] - 2026-12-21
 
 ### Added
 
@@ -44,4 +44,5 @@ First release.
   ComfyUI with AMD ROCm on Windows, and for LM Studio and Ollama.
 - Example `mcpServers` configs for Windows and Linux/macOS.
 
+[0.2.0]: https://github.com/harry-symeonidis/mcp/releases/tag/v0.2.0
 [0.1.0]: https://github.com/harry-symeonidis/mcp/releases/tag/v0.1.0

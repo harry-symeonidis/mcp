@@ -113,22 +113,22 @@ downloads and are documented, not committed.
 
 Every [release](https://github.com/harry-symeonidis/mcp/releases) has a wheel and a
 source archive for each package, plus `SHA256SUMS`. Copy the exact commands from the
-release notes, or put the version you want in place of `<version>` below. Release 0.1.0
-has the earlier `mcp-smoke-test` in place of `mcp-check`.
+release notes, or replace `0.2.0` below with the version you want. Release 0.1.0 has the
+earlier `mcp-smoke-test` in place of `mcp-check`.
 
 **As commands on your PATH**, each in its own isolated environment, with
 [uv](https://docs.astral.sh/uv/) (or `pipx install` with the same URLs):
 
 ```sh
-uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v<version>/mcp_check-<version>-py3-none-any.whl
-uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v<version>/comfyui_image_mcp-<version>-py3-none-any.whl
+uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/mcp_check-0.2.0-py3-none-any.whl
+uv tool install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/comfyui_image_mcp-0.2.0-py3-none-any.whl
 ```
 
 **Into a virtual environment** with pip:
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install https://github.com/harry-symeonidis/mcp/releases/download/v<version>/comfyui_image_mcp-<version>-py3-none-any.whl
+.venv/bin/pip install https://github.com/harry-symeonidis/mcp/releases/download/v0.2.0/comfyui_image_mcp-0.2.0-py3-none-any.whl
 ```
 
 **From a checkout**, without packaging:

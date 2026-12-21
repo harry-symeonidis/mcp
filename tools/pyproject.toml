@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-check"
-version = "0.1.0"
+version = "0.2.0"
 description = "Check MCP servers and how well a local model uses them"
 readme = "README.md"
 license = "MIT"

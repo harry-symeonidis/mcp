@@ -60,7 +60,10 @@ checkout.
 
 There is no unit-test suite yet. CI builds both packages on Linux, Windows and macOS,
 checks that `comfyui-image-mcp` lists its tools and reports a missing ComfyUI cleanly,
-and validates the example configs and tasks. Locally, exercise changes through MCP:
+and validates the example configs and tasks. Its last job, CI result, is the check the
+main branch requires: it passes when every job passed, or when one platform job did not,
+as when GitHub has no macOS runner free, and all the others passed. Locally, exercise
+changes through MCP:
 
 ```sh
 # the image server's tools are listed and callable

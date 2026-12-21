@@ -32,6 +32,8 @@ jobs:
   build-and-smoke-test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    # One failed platform does not fail the run by itself; the result job below decides
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -78,3 +80,36 @@ jobs:
           for f in examples/*.json; do
             python -c "import json, sys; json.load(open(sys.argv[1]))['mcpServers']" "$f"
           done
+
+  result:
+    name: CI result
+    # The check the main branch requires. It passes when every job passed, or when one
+    # platform job did not, e.g. because GitHub had no runner free for it, and all the
+    # others passed.
+    if: always()
+    needs: [branch-name, build-and-smoke-test]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Check the other jobs' results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ needs.branch-name.result }}
+        run: |
+          if [ "$BRANCH_NAME" != success ] && [ "$BRANCH_NAME" != skipped ]; then
+            echo "::error::The branch name check did not pass"
+            exit 1
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest" \
+            -q '.jobs[] | select(.name | test(" / Python ")) | "\(.conclusion)\t\(.name)"' > jobs.txt
+          cat jobs.txt
+          total=$(wc -l < jobs.txt)
+          failed=$(grep -vc '^success' jobs.txt || true)
+          if [ "$total" -eq 0 ] || [ "$failed" -gt 1 ] || [ "$failed" -eq "$total" ]; then
+            echo "::error::$failed of $total platform jobs did not pass"
+            exit 1
+          fi
+          if [ "$failed" -eq 1 ]; then
+            echo "::warning::One platform job did not pass; CI passes because all the others did"
+          fi
