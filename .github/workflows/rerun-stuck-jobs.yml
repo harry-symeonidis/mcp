@@ -1,0 +1,49 @@
+name: Rerun stuck jobs
+
+# GitHub sometimes finds no runner for a job, most often on macOS, and cancels it after
+# about 15 minutes; the CI run then shows as failed. When that is all that went wrong,
+# run those jobs again, at most twice, so the run can finish green. A job that ran and
+# failed is never run again.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rerun jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/jobs?filter=latest" \
+            -q '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")
+                | "\(.id)\t\(.name)"' > failed.txt
+          stuck=0
+          while IFS=$'\t' read -r id name; do
+            notes=$(gh api "repos/$GH_REPO/check-runs/$id/annotations" -q '.[].message')
+            if grep -q "was not acquired by Runner" <<< "$notes"; then
+              echo "never got a runner: $name"
+              stuck=$((stuck + 1))
+            elif [ "$name" = "CI result" ]; then
+              # It fails when two platform jobs did; it runs again with them
+              echo "follows the others: $name"
+            else
+              echo "failed for another reason, so nothing is run again: $name"
+              exit 0
+            fi
+          done < failed.txt
+          if [ "$stuck" -eq 0 ]; then
+            echo "No job was stuck"
+            exit 0
+          fi
+          gh run rerun "$RUN_ID" --failed
+          echo "Asked for $stuck stuck job(s) to run again"
