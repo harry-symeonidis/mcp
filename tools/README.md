@@ -54,6 +54,10 @@ calls the model asks for, and stops when the model answers. Then it checks the r
 against the task. It prints a line per run and how many passed, and exits with status 0
 when at least `--min-passes` runs of each task passed (all of them by default).
 
+The servers start in a new, empty folder that is deleted after the run, so files a server
+saves where it runs, such as a Playwright snapshot the model gave a file name, don't end
+up in your folder.
+
 ```text
 $ mcp-chat-test examples/chat-test/documents.json --runs 1 --model recursivesi/flint --verbose
 model: recursivesi/flint at http://localhost:1234/v1

@@ -189,12 +189,18 @@ def make_sandbox(task):
     return target
 
 
+def remove(folder):
+    shutil.rmtree(folder, ignore_errors=True)
+    if folder.exists():
+        print(f"  could not remove {folder}", file=sys.stderr)
+
+
 def fingerprint(folder):
     return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             if p.is_file() else "folder" for p in folder.rglob("*")}
 
 
-async def start_servers(stack, task, opts, roots, errlog):
+async def start_servers(stack, task, opts, roots, cwd, errlog):
     sessions, functions = {}, []
 
     async def list_roots(context):
@@ -202,7 +208,7 @@ async def start_servers(stack, task, opts, roots, errlog):
 
     for name in task["servers"]:
         command, args, env = load_server(opts.config, name)
-        params = StdioServerParameters(command=resolve(command), env=env,
+        params = StdioServerParameters(command=resolve(command), env=env, cwd=cwd,
                                        args=[*args, *opts.add_args.get(name, [])])
         read, write = await stack.enter_async_context(stdio_client(params, errlog=errlog))
         # Offering roots confines servers that honour them, such as the filesystem
@@ -247,6 +253,9 @@ async def run_once(task, opts, model, prompt, errlog):
               "context_tokens": 0, "completion_tokens": 0}
     sandbox = make_sandbox(task) if "sandbox" in task else None
     before = fingerprint(sandbox) if sandbox else None
+    # Servers save some files where they run, e.g. Playwright's snapshot to a filename
+    # the model gives; keep those out of the folder mcp-chat-test was started from
+    workdir = Path(tempfile.mkdtemp(prefix="mcp-chat-test-cwd-"))
     message = task["message"]
     if sandbox:
         message = SANDBOX.sub(lambda m: str(sandbox / m.group(1)) if m.group(1)
@@ -258,7 +267,7 @@ async def run_once(task, opts, model, prompt, errlog):
     start = time.monotonic()
     try:
         async with AsyncExitStack() as stack:
-            sessions, functions = await start_servers(stack, task, opts, roots, errlog)
+            sessions, functions = await start_servers(stack, task, opts, roots, workdir, errlog)
             while record["answer"] is None:
                 body = {"model": model, "messages": messages, "tools": functions}
                 if opts.temperature is not None:
@@ -287,9 +296,8 @@ async def run_once(task, opts, model, prompt, errlog):
         record["seconds"] = round(time.monotonic() - start, 1)
         if sandbox:
             record["sandbox_changed"] = fingerprint(sandbox) != before
-            shutil.rmtree(sandbox.parent, ignore_errors=True)
-            if sandbox.parent.exists():
-                print(f"  could not remove {sandbox.parent}", file=sys.stderr)
+            remove(sandbox.parent)
+        remove(workdir)
     record["messages"] = messages
     return record
 
