@@ -19,7 +19,7 @@ picks up changes when the file is saved and creates a plugin folder per server u
 1. Load a model trained for tool use.
 2. Turn the integration on for the chat (`mcp/markitdown`, `mcp/git`, `mcp/image`, ...).
 3. Give the chat a system prompt for the servers you turned on. Without one, a model can
-   browse for 30 steps without answering. [`mcp-chat-test`](#testing-a-model-and-a-prompt-outside-lm-studio)
+   browse for 30 steps without answering. [`mcp-check chat`](#testing-a-model-and-a-prompt-outside-lm-studio)
    shows whether a prompt helps.
 4. Ask for the task in plain words. Naming the tool and giving full paths helps smaller
    models, e.g. *"Use convert_to_markdown on file:///C:/docs/report.pdf and summarise it."*
@@ -40,7 +40,7 @@ picks up changes when the file is saved and creates a plugin folder per server u
   token, click **Manage Tokens** under that switch, then **Create new token**. LM Studio
   shows the token only once. A token without extra permissions has general access to the
   API, which includes `/v1/models` and `/v1/chat/completions`. Send it as
-  `Authorization: Bearer <token>`; `mcp-chat-test` reads it from `MCP_CHAT_TEST_API_KEY`.
+  `Authorization: Bearer <token>`; `mcp-check` reads it from `MCP_CHECK_API_KEY`.
   You can turn the switch off instead, but then `/api/v1/chat` cannot use `mcp.json`
   servers (see [below](#testing-a-model-and-a-prompt-outside-lm-studio)). Names are as of
   LM Studio 0.4.31.
@@ -57,21 +57,20 @@ picks up changes when the file is saved and creates a plugin folder per server u
 
 ## Checking a server outside LM Studio
 
-Use [`tools/mcp_smoke_test.py`](../tools/mcp_smoke_test.py) with the same `mcp.json`:
+[`mcp-check server`](../tools/README.md#checking-a-server) reads the same `mcp.json`:
 
 ```sh
-python tools/mcp_smoke_test.py --config ~/.lmstudio/mcp.json --server markitdown \
-  --call convert_to_markdown --args '{"uri": "file:///C:/docs/report.pdf"}'
+mcp-check server markitdown --call convert_to_markdown --args '{"uri": "file:///C:/docs/report.pdf"}'
 ```
 
 ## Testing a model and a prompt outside LM Studio
 
-[`mcp-chat-test`](../tools/README.md#mcp-chat-test) gives a loaded model a task with the
+[`mcp-check chat`](../tools/README.md#testing-a-model) gives a loaded model a task with the
 servers in the same `mcp.json`, several times over, and checks each run. It needs the API
 server running (Developer tab, or `lms server start`):
 
 ```sh
-mcp-chat-test examples/chat-test/documents.json --runs 5 --model recursivesi/flint \
+mcp-check chat examples/chat-test/documents.json --runs 5 --model recursivesi/flint \
   --system-prompt my-prompt.md
 ```
 

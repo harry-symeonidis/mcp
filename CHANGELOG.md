@@ -1,23 +1,30 @@
 # Changelog
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org);
-both packages (`comfyui-image-mcp` and `mcp-smoke-test`) are released together under one tag.
+both packages (`comfyui-image-mcp` and `mcp-check`) are released together under one tag.
 
 ## Unreleased
 
 ### Added
 
-- **mcp-chat-test**, installed with mcp-smoke-test: gives a model a task and the MCP
-  servers it needs through an OpenAI-compatible API (LM Studio's or Ollama's), several
-  times over, and checks each run's tool calls, answer and files. A task can work on a
-  copy of a folder that is the filesystem server's only allowed directory for the run.
-  Six example tasks for markitdown (Word, Excel and PowerPoint files) and filesystem,
-  one of them using both, are in `examples/chat-test/`.
+- **mcp-check**, which replaces mcp-smoke-test. Without arguments it shows a menu.
+  `mcp-check server` checks a server as mcp-smoke-test did, with a mark for each step.
+  `mcp-check chat` gives a model a task and the MCP servers it needs through an
+  OpenAI-compatible API (LM Studio's or Ollama's), several times over, and shows a grid
+  of each run's checks on its tool calls, answer and files. A task can work on a copy of
+  a folder that is the filesystem server's only allowed directory for the run. Six
+  example tasks for markitdown (Word, Excel and PowerPoint files) and filesystem, one of
+  them using both, are in `examples/chat-test/`.
 
 ### Changed
 
 - Text files are checked out with LF line endings on every platform (`.gitattributes`), so
   a checkout shared between Windows and WSL no longer shows every file as changed.
+
+### Removed
+
+- **mcp-smoke-test**: use `mcp-check server`, which takes the server's name as an argument
+  instead of `--server` and reads LM Studio's `mcp.json` unless `--config` says otherwise.
 
 ## [0.1.0] - 2026-10-15
 

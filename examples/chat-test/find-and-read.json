@@ -8,6 +8,10 @@
     "required_tools": ["convert_to_markdown"],
     "forbidden_tools": ["write_file", "edit_file", "create_directory", "move_file"],
     "sandbox_unchanged": true,
-    "answer_matches": ["supplier", "support staff|hir", "euro|dollar|currenc|exchange"]
+    "answer_matches": [
+      {"pattern": "supplier", "label": "the supplier risk"},
+      {"pattern": "support staff|hir", "label": "the hiring risk"},
+      {"pattern": "euro|dollar|currenc|exchange", "label": "the currency risk"}
+    ]
   }
 }

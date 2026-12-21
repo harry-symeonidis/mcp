@@ -53,22 +53,25 @@ jobs:
       - name: Install wheels
         run: python -m pip install dist/*.whl
 
-      - name: Smoke test comfyui-image-mcp
+      - name: Check comfyui-image-mcp with mcp-check
         run: |
           # The server must start and list its tools without ComfyUI present...
-          mcp-smoke-test -- comfyui-image-mcp | tee tools.txt
-          grep -q "^3 tools:" tools.txt
-          # ...and report a missing ComfyUI as a tool error rather than crashing.
-          mcp-smoke-test --call list_checkpoints -- comfyui-image-mcp | tee call.txt
-          grep -q "error: True" call.txt
+          mcp-check server -- comfyui-image-mcp | tee tools.txt
+          grep -q "Listed its tools .*3 tools" tools.txt
+          # ...and report a missing ComfyUI as a tool error rather than crashing, which
+          # fails the check
+          if mcp-check server --call list_checkpoints -- comfyui-image-mcp > call.txt; then
+            cat call.txt
+            exit 1
+          fi
+          cat call.txt
+          grep -q "the tool returned an error" call.txt
           grep -q "ComfyUI is not running" call.txt
 
-      - name: Check mcp-chat-test and its example tasks
+      - name: Check the example tasks
         run: |
-          # The installed command starts, which needs mcp_smoke_test beside it in the wheel...
-          mcp-chat-test --help > /dev/null
-          # ...and every example task is valid. Running them needs a model.
-          mcp-chat-test --validate examples/chat-test/*.json
+          # Every example task is valid. Running them needs a model.
+          mcp-check validate examples/chat-test/*.json
 
       - name: Check example configs
         run: |

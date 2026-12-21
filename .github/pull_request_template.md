@@ -4,7 +4,7 @@
 
 ## Testing
 
-<!-- How you checked it, e.g. mcp_smoke_test.py commands, client, OS and GPU. -->
+<!-- How you checked it, e.g. mcp-check commands, client, OS and GPU. -->
 
 ## Checklist
 

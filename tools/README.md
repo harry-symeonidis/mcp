@@ -1,94 +1,146 @@
-# mcp-smoke-test
+# mcp-check
 
-Two commands for checking MCP servers before relying on them in a chat:
-
-- **`mcp-smoke-test`** starts a server, lists its tools and, optionally, calls one.
-- **`mcp-chat-test`** gives a model a task and the servers it needs, several times over,
-  and checks what the model did with them.
-
-Both read servers from an `mcpServers` JSON file (the format LM Studio's `mcp.json` and
-ollmcp's `--servers-json` use). On Windows, `npx`-style commands are resolved to their
-`.cmd` shims automatically.
-
-Without installing, run them as scripts: `python tools/mcp_smoke_test.py ...` and
-`python tools/mcp_chat_test.py ...` (both need `pip install "mcp>=1.20,<2"`).
-
-## mcp-smoke-test
+Finds out whether a problem in a chat is the server, the model or the prompt.
+It checks that an MCP server starts and its tools answer, then gives a local model
+the same task several times and shows which checks each run passed.
 
 ```text
-mcp-smoke-test [--config FILE --server NAME | -- COMMAND ARGS...]
-               [--call TOOL] [--args JSON] [--save-dir DIR]
-               [--timeout SECONDS] [--max-chars N]
+mcp-check                    a menu, in a terminal
+mcp-check server [NAME] [--config FILE] [--call TOOL] [--args JSON] [--save-dir DIR]
+                 [--timeout SECONDS] [--max-chars N] [-- COMMAND ARGS...]
+mcp-check chat TASK... [--runs N] [--model ID] [--base-url URL] [--config FILE]
+               [--system-prompt FILE | --no-system-prompt] [--temperature T]
+               [--add-arg SERVER=ARG] [--min-passes N] [--timeout SECONDS]
+               [--out DIR] [--verbose]
+mcp-check validate TASK...
 ```
 
-It prints the server name and every tool with the first line of its description. With
-`--call`, it also prints the result: text is truncated to `--max-chars`, and images are
-saved to `--save-dir`. The server comes from `--config` and `--server`, or from a command
-after `--`.
+Servers come from an `mcpServers` JSON file (the format LM Studio's `mcp.json` and
+ollmcp's `--servers-json` use), LM Studio's `~/.lmstudio/mcp.json` by default. Models are
+reached through an OpenAI-compatible chat API, LM Studio's `http://localhost:1234/v1` by
+default. On Windows, `npx`-style commands are resolved to their `.cmd` shims automatically.
+
+Without installing, run it as a script: `python tools/mcp_check.py ...` (it needs
+`pip install "mcp>=1.20,<2"`). Marks and colours need a terminal; in a file or a pipe the
+output is plain text, and `NO_COLOR` turns colours off.
+
+## The menu
+
+Run `mcp-check` with no arguments. It lists the servers in your `mcp.json`, the tasks in
+`examples/chat-test/` and the models the API offers, and asks for a tool's arguments one
+by one:
+
+```text
+mcp-check
+Finds out whether a problem in a chat is the server, the model or the prompt.
+It checks that an MCP server starts and its tools answer, then gives a local model
+the same task several times and shows which checks each run passed.
+
+  1  Check a server    start it, list its tools, call one
+  2  Test a model      run tasks several times, check each run
+  3  Check task files  validate tasks without a model
+  q  Quit
+
+Choose:
+```
+
+## Checking a server
+
+`mcp-check server` starts a server, lists its tools and, with `--call`, calls one. Text
+results are cut to `--max-chars`; images are saved to `--save-dir`. The exit status is 0
+when every step passed, so a tool that returns an error fails the check.
+
+```text
+$ mcp-check server markitdown --call convert_to_markdown --args '{"uri": "file:///C:/docs/minutes.docx"}'
+
+Server check · markitdown
+
+  ✓ Started                  markitdown · 2.3 s
+  ✓ Listed its tools         1 tool
+      convert_to_markdown  Convert a resource described by an http:, https:, file: or data: U…
+  ✓ Called the tool          convert_to_markdown · 0.1 s
+      **Network refresh: project meeting**
+
+      Tuesday 3 November 2026, 10:00 to 11:00, online
+      …
+```
+
+When a server does not start, the check shows why and the last lines the server wrote.
 
 ```sh
-# list the tools of a configured server
-mcp-smoke-test --config ~/.lmstudio/mcp.json --server markitdown
+# a server from LM Studio's mcp.json
+mcp-check server markitdown
 
-# call a tool with arguments
-mcp-smoke-test --config mcp.json --server git \
-  --call git_status --args '{"repo_path": "/path/to/repo"}'
+# another config, and a tool call with arguments
+mcp-check server git --config mcp.json --call git_status --args '{"repo_path": "/path/to/repo"}'
 
-# run a server straight from the command line and save the image it returns
-mcp-smoke-test --save-dir out --call generate_image \
+# a server straight from the command line, saving the image it returns
+mcp-check server --save-dir out --call generate_image \
   --args '{"prompt": "a lighthouse at dusk"}' -- comfyui-image-mcp
 ```
 
-## mcp-chat-test
+## Testing a model
+
+`mcp-check chat` gives a model each task several times. For each run it starts the
+task's servers, sends the task's message to the model with the servers' tools, makes the
+tool calls the model asks for, and stops when the model answers. Then it checks the run
+against the task and draws a grid: a row per check, a column per run.
 
 ```text
-mcp-chat-test TASK... [--runs N] [--model ID] [--base-url URL] [--config FILE]
-              [--system-prompt FILE | --no-system-prompt] [--temperature T]
-              [--add-arg SERVER=ARG] [--min-passes N] [--timeout SECONDS]
-              [--out DIR] [--verbose] [--validate]
+$ mcp-check chat examples/chat-test/find-and-read.json --runs 3 --model qwen3.6-35b-a3b
+
+Model test · qwen3.6-35b-a3b at http://localhost:1234/v1
+
+find-and-read · a Word document found among other files and read, without changing a file
+  servers: filesystem, markitdown · system prompt: none
+  Run 1 of 3  ✓ passed · 5 tool calls · 2,675 tokens · 40 s
+  Run 2 of 3  ✓ passed · 3 tool calls · 2,746 tokens · 29 s
+  Run 3 of 3  ✓ passed · 4 tool calls · 2,708 tokens · 35 s
+
+  ┌───────────────────────────────────┬───┬───┬───┬────────┐
+  │ Check                             │ 1 │ 2 │ 3 │ Passed │
+  ├───────────────────────────────────┼───┼───┼───┼────────┤
+  │ Gave an answer                    │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Used at most 10 tool calls        │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Called convert_to_markdown        │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Did not call write_file           │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Did not call edit_file            │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Did not call create_directory     │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Did not call move_file            │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Changed no files                  │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions the supplier risk │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions the hiring risk   │ ✓ │ ✓ │ ✓ │  3/3   │
+  │ Answer mentions the currency risk │ ✓ │ ✓ │ ✓ │  3/3   │
+  ├───────────────────────────────────┼───┼───┼───┼────────┤
+  │ Run passed                        │ ✓ │ ✓ │ ✓ │  3/3   │
+  └───────────────────────────────────┴───┴───┴───┴────────┘
+
+  ✓ 3 of 3 runs passed · median 4 tool calls · up to 2,746 tokens · median 34.7 s a run
 ```
 
-For each run it starts the task's servers, sends the task's system prompt and message to
-the model through an OpenAI-compatible chat API with the servers' tools, makes the tool
-calls the model asks for, and stops when the model answers. Then it checks the run
-against the task. It prints a line per run and how many passed, and exits with status 0
-when at least `--min-passes` runs of each task passed (all of them by default).
+The exit status is 0 when at least `--min-passes` runs of each task passed (all of them by
+default). The servers start in a new, empty folder that is deleted after the run, so files
+a server saves where it runs, such as a Playwright snapshot the model gave a file name,
+don't end up in your folder.
 
-The servers start in a new, empty folder that is deleted after the run, so files a server
-saves where it runs, such as a Playwright snapshot the model gave a file name, don't end
-up in your folder.
-
-```text
-$ mcp-chat-test examples/chat-test/documents.json --runs 1 --model recursivesi/flint --verbose
-model: recursivesi/flint at http://localhost:1234/v1
-
-task: examples/chat-test/documents.json (every action item in a Word document, with its owner and due date)
-system prompt: none
-servers: markitdown
-    convert_to_markdown {"uri": "file:///C:/Users/.../Temp/mcp-chat-test-dbhu7vc7/documents/minutes.docx"}
-run 1/1: pass  1 tool calls, context up to 2,392 tokens, 30s
-1/1 runs passed
-```
-
-The defaults are LM Studio's: its API at `http://localhost:1234/v1`, and its
-`~/.lmstudio/mcp.json` for the servers. `--model` is needed when the API offers more than
-one model, as LM Studio's does when an embedding model is installed.
+`--model` is needed when the API offers more than one chat model; LM Studio's embedding
+models are left out.
 
 ```sh
-# five runs of an example task
-mcp-chat-test examples/chat-test/files.json --runs 5 --model recursivesi/flint
+# five runs of every example task
+mcp-check chat examples/chat-test/*.json --runs 5 --model recursivesi/flint
 
-# the same task with a system prompt of your own, saving each run's transcript
-mcp-chat-test examples/chat-test/files.json --system-prompt my-prompt.md --out results
+# one task with a system prompt of your own, saving each run's transcript
+mcp-check chat examples/chat-test/files.json --system-prompt my-prompt.md --out results
 
 # a task of your own that browses, with the browser out of sight
-mcp-chat-test my-task.json --add-arg playwright=--headless
+mcp-check chat my-task.json --add-arg playwright=--headless
 
 # Ollama instead of LM Studio
-mcp-chat-test task.json --base-url http://localhost:11434/v1 --model qwen3:14b
+mcp-check chat task.json --base-url http://localhost:11434/v1 --model qwen3:14b
 
 # check task files without running anything
-mcp-chat-test --validate examples/chat-test/*.json
+mcp-check validate examples/chat-test/*.json
 ```
 
 ### Tasks
@@ -105,7 +157,11 @@ A task is a JSON file. This is [`examples/chat-test/files.json`](../examples/cha
   "checks": {
     "forbidden_tools": ["write_file", "edit_file", "create_directory", "move_file"],
     "sandbox_unchanged": true,
-    "answer_matches": ["retry", "app\\.py", "port", "settings\\.py", "restor", "notes\\.md"]
+    "answer_matches": [
+      "retry", "app\\.py",
+      "port", "settings\\.py",
+      {"pattern": "restor", "label": "restoring"}, "notes\\.md"
+    ]
   }
 }
 ```
@@ -116,23 +172,25 @@ A task is a JSON file. This is [`examples/chat-test/files.json`](../examples/cha
 | `servers` | Server names in the `--config` file. Required. No two may offer a tool of the same name |
 | `system_prompt` | A file, relative to the task file. `--system-prompt` and `--no-system-prompt` override it |
 | `sandbox` | A folder, relative to the task file, copied to a new temporary folder for each run and deleted after it. In the message, `{sandbox}` becomes the copy's path and `{sandbox:minutes.docx}` a file in it. The copy is the run's only MCP root, so servers that honour roots, such as the filesystem server, can reach nothing else |
-| `max_tool_calls` | The run fails, and stops, when the model asks for more (default 20) |
-| `description` | Printed with the results |
+| `max_tool_calls` | The run stops, and fails, when the model asks for more (default 20) |
+| `description` | Shown with the results |
 
-Checks are all optional. A run fails when:
+Every run is checked for an answer and for staying within `max_tool_calls`. The other
+checks are optional:
 
-| Check | Fails when |
-|---|---|
-| `required_tools` | a listed tool was never called |
-| `forbidden_tools` | a listed tool was called, whether or not the call succeeded |
-| `forbidden_arguments` | a listed argument was passed to the tool, e.g. `{"browser_snapshot": ["filename"]}` |
-| `answer_matches` | the answer does not match one of these regular expressions (case is ignored) |
-| `min_links` | the answer has fewer distinct `http(s)` links |
-| `sandbox_unchanged` | a file or folder in the sandbox was added, changed or removed |
+| Check | Row in the grid | Fails when |
+|---|---|---|
+| `required_tools` | Called *tool* | the tool was never called |
+| `forbidden_tools` | Did not call *tool* | the tool was called, whether or not the call succeeded |
+| `forbidden_arguments` | Did not pass *argument* to *tool* | the argument was passed, e.g. `{"browser_snapshot": ["filename"]}` |
+| `answer_matches` | Answer mentions *pattern* | the answer does not match the regular expression (case is ignored). Give `{"pattern": ..., "label": ...}` to show a label instead of the pattern |
+| `min_links` | Answer has *n* or more links | the answer has fewer distinct `http(s)` links |
+| `sandbox_unchanged` | Changed no files | a file or folder in the sandbox was added, changed or removed |
 
-A run also fails when the API answers with an error, such as a context overflow, when a
-tool call takes longer than `--timeout`, or when the model gives no answer. An unknown key
-or check is an error, so a misspelt check cannot pass unnoticed.
+A run also fails when the API answers with an error, such as a context overflow, or when a
+tool call takes longer than `--timeout`; the reason is shown under the grid. A run that
+gives no answer shows a dash for the checks on the answer. An unknown key or check is an
+error, so a misspelt check cannot pass unnoticed.
 
 ### Example tasks
 
@@ -154,16 +212,16 @@ each passed every one of them in five runs out of five, except Flint on `files` 
 - **Why it runs the servers itself.** LM Studio's own chat API, `/api/v1/chat`, can use
   the integrations in `mcp.json`, but in LM Studio 0.4.28 it refused them with 403 unless
   "Require Authentication" and "Allow calling servers from mcp.json" were both on in the
-  server settings. `mcp-chat-test` uses the OpenAI-compatible `/v1/chat/completions`
-  instead, offers the tools as functions, and makes the calls itself.
+  server settings. `mcp-check` uses the OpenAI-compatible `/v1/chat/completions` instead,
+  offers the tools as functions, and makes the calls itself.
 - **The model's settings stay LM Studio's.** Context length and the rest come from how
-  the model is loaded. The line for each run gives the largest prompt the API reported;
-  compare it with the context length the model was loaded with.
+  the model is loaded. Each run's line gives the largest prompt the API reported; compare
+  it with the context length the model was loaded with.
 - **Results vary from run to run**, which is why a task runs several times.
-- **`--out DIR`** saves each run as JSON (messages, tool calls, answer and problems) and
+- **`--out DIR`** saves each run as JSON (messages, tool calls, answer and each check) and
   appends the servers' stderr to a log beside them. Without it, server output is discarded.
 - **Images** a tool returns reach the model as a placeholder: tool messages in the chat
   API carry text only.
-- **An API key**, when the API needs one, is read from `MCP_CHAT_TEST_API_KEY`.
-- Tested with LM Studio 0.4.28 on Windows 11. Ollama's OpenAI-compatible API should work
-  the same way, but has not been tried.
+- **An API key**, when the API needs one, is read from `MCP_CHECK_API_KEY`.
+- Tested with LM Studio 0.4.31 and 0.4.32 on Windows 11. Ollama's OpenAI-compatible API
+  should work the same way, but has not been tried.

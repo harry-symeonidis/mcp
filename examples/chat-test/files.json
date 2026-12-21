@@ -10,7 +10,7 @@
     "answer_matches": [
       "retry", "app\\.py",
       "port", "settings\\.py",
-      "restor", "notes\\.md"
+      {"pattern": "restor", "label": "restoring"}, "notes\\.md"
     ]
   }
 }
