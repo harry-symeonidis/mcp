@@ -12,7 +12,7 @@ Servers come from an mcpServers JSON file, LM Studio's ~/.lmstudio/mcp.json by d
 or from a command after "--". Models are reached through an OpenAI-compatible chat API,
 LM Studio's at http://localhost:1234/v1 by default.
 
-Requires the MCP Python SDK: pip install "mcp>=1.20,<2"
+Requires the MCP Python SDK: pip install "mcp>=1.30,<2"
 """
 
 import argparse

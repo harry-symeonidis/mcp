@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 # Uses the 1.x client API.
-dependencies = ["mcp>=1.20,<2"]
+dependencies = ["mcp>=1.30,<2"]
 
 [project.scripts]
 mcp-check = "mcp_check:main"

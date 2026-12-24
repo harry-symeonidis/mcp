@@ -4,4 +4,4 @@
 #
 # The packaged commands (comfyui-image-mcp, mcp-check) declare the same dependency
 # in their pyproject.toml files; keep the two in step.
-mcp>=1.20,<2
+mcp>=1.30,<2

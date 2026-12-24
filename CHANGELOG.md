@@ -3,6 +3,14 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org);
 both packages (`comfyui-image-mcp` and `mcp-check`) are released together under one tag.
 
+## [Unreleased]
+
+### Security
+
+- Both packages need `mcp` 1.30 or later, still below 2. With an older one, a server whose
+  tool `mcp-check` calls could make it open a web address or a local file of the server's
+  choice ([GHSA-rwrf-2pqf-9j8j](https://github.com/advisories/GHSA-rwrf-2pqf-9j8j)).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
