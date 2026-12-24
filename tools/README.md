@@ -21,7 +21,7 @@ reached through an OpenAI-compatible chat API, LM Studio's `http://localhost:123
 default. On Windows, `npx`-style commands are resolved to their `.cmd` shims automatically.
 
 Without installing, run it as a script: `python tools/mcp_check.py ...` (it needs
-`pip install "mcp>=1.20,<2"`). Marks and colours need a terminal; in a file or a pipe the
+`pip install "mcp>=1.30,<2"`). Marks and colours need a terminal; in a file or a pipe the
 output is plain text, and `NO_COLOR` turns colours off.
 
 ## The menu
