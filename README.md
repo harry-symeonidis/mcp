@@ -155,7 +155,7 @@ Run `mcp-check` with no arguments for a menu, or give a command:
 mcp-check server markitdown --call convert_to_markdown --args '{"uri": "file:///tmp/report.docx"}'
 
 # give a model every example task five times
-mcp-check chat examples/chat-test/*.json --runs 5 --model qwen3.6-35b-a3b
+mcp-check chat examples/chat-test/*.json --runs 5 --model qwen/qwen4-35b-a3b
 ```
 
 A model test ends with a grid, a row per check and a column per run:
@@ -163,9 +163,9 @@ A model test ends with a grid, a row per check and a column per run:
 ```text
 documents · every action item in a Word document, with its owner and due date
   servers: markitdown · system prompt: none
-  Run 1 of 3  ✓ passed · 1 tool call · 664 tokens · 26 s
-  Run 2 of 3  ✓ passed · 1 tool call · 662 tokens · 34 s
-  Run 3 of 3  ✓ passed · 1 tool call · 660 tokens · 26 s
+  Run 1 of 3  ✓ passed · 1 tool call · 553 tokens · 19 s
+  Run 2 of 3  ✓ passed · 1 tool call · 557 tokens · 22 s
+  Run 3 of 3  ✓ passed · 1 tool call · 553 tokens · 21 s
 
   ┌─────────────────────────────┬───┬───┬───┬────────┐
   │ Check                       │ 1 │ 2 │ 3 │ Passed │
@@ -185,7 +185,7 @@ documents · every action item in a Word document, with its owner and due date
   │ Run passed                  │ ✓ │ ✓ │ ✓ │  3/3   │
   └─────────────────────────────┴───┴───┴───┴────────┘
 
-  ✓ 3 of 3 runs passed · median 1 tool call · up to 664 tokens · median 26.1 s a run
+  ✓ 3 of 3 runs passed · median 1 tool call · up to 557 tokens · median 21 s a run
 ```
 
 Servers, tasks and checks are described in [tools/README.md](tools/README.md).

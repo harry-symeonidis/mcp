@@ -87,15 +87,15 @@ tool calls the model asks for, and stops when the model answers. Then it checks 
 against the task and draws a grid: a row per check, a column per run.
 
 ```text
-$ mcp-check chat examples/chat-test/find-and-read.json --runs 3 --model qwen3.6-35b-a3b
+$ mcp-check chat examples/chat-test/find-and-read.json --runs 3 --model qwen/qwen4-35b-a3b
 
-Model test · qwen3.6-35b-a3b at http://localhost:1234/v1
+Model test · qwen/qwen4-35b-a3b at http://localhost:1234/v1
 
 find-and-read · a Word document found among other files and read, without changing a file
   servers: filesystem, markitdown · system prompt: none
-  Run 1 of 3  ✓ passed · 5 tool calls · 2,675 tokens · 40 s
-  Run 2 of 3  ✓ passed · 3 tool calls · 2,746 tokens · 29 s
-  Run 3 of 3  ✓ passed · 4 tool calls · 2,708 tokens · 35 s
+  Run 1 of 3  ✓ passed · 3 tool calls · 2,485 tokens · 31 s
+  Run 2 of 3  ✓ passed · 3 tool calls · 2,511 tokens · 28 s
+  Run 3 of 3  ✓ passed · 6 tool calls · 2,560 tokens · 35 s
 
   ┌───────────────────────────────────┬───┬───┬───┬────────┐
   │ Check                             │ 1 │ 2 │ 3 │ Passed │
@@ -115,7 +115,7 @@ find-and-read · a Word document found among other files and read, without chang
   │ Run passed                        │ ✓ │ ✓ │ ✓ │  3/3   │
   └───────────────────────────────────┴───┴───┴───┴────────┘
 
-  ✓ 3 of 3 runs passed · median 4 tool calls · up to 2,746 tokens · median 34.7 s a run
+  ✓ 3 of 3 runs passed · median 3 tool calls · up to 2,560 tokens · median 30.7 s a run
 ```
 
 The exit status is 0 when at least `--min-passes` runs of each task passed (all of them by
@@ -195,8 +195,9 @@ error, so a misspelt check cannot pass unnoticed.
 ### Example tasks
 
 The tasks in [`examples/chat-test/`](../examples/chat-test) work on small fixtures beside
-them and need no system prompt. With LM Studio 0.4.32, Qwen3.6-35B-A3B and Flint (40B)
-each passed every one of them in five runs out of five, except Flint on `files` (four).
+them and need no system prompt. With LM Studio 0.4.32, Qwen4-35B-A3B, Qwen3.6-35B-A3B and
+Flint (40B) each passed every one of them in five runs out of five, except Flint on `files`
+(four).
 
 | Task | Servers | The model has to |
 |---|---|---|
