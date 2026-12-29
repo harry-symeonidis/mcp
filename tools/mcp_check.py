@@ -5,7 +5,7 @@ Run without arguments for a menu, or give a command:
   mcp-check server markitdown --call convert_to_markdown --args '{"uri": "file:///C:/docs/a.pdf"}'
   mcp-check server --call generate_image --args '{"prompt": "a lighthouse"}' --save-dir out \
       -- comfyui-image-mcp
-  mcp-check chat examples/chat-test/*.json --runs 5 --model qwen3.6-35b-a3b
+  mcp-check chat examples/chat-test/*.json --runs 5 --model qwen/qwen4-35b-a3b
   mcp-check validate examples/chat-test/*.json
 
 Servers come from an mcpServers JSON file, LM Studio's ~/.lmstudio/mcp.json by default,
